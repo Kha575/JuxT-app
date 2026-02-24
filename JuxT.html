@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JuxT">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FFEB3B">
+    <meta name="description" content="Application de génération de rapports de visite pour chantiers électriques">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Splash Screens -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23FFEB3B'/%3E%3Cstop offset='50%25' style='stop-color:%23FF9800'/%3E%3Cstop offset='100%25' style='stop-color:%23F44336'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='48' fill='url(%23grad)'/%3E%3Ctext x='96' y='130' font-family='Arial' font-size='90' font-weight='bold' text-anchor='middle' fill='%23000000'%3EJ%3C/text%3E%3C/svg%3E">
+    
+    <title>JuxT - Rapport de Visite</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --electric-yellow: #FFEB3B;
+            --electric-orange: #FF9800;
+            --electric-red: #F44336;
+            --electric-blue: #2196F3;
+            --dark: #000000;
+            --light: #FFFFFF;
+            --gray: #FAFAFA;
+            --border: #DBDBDB;
+            --text-primary: #262626;
+            --text-secondary: #8E8E8E;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--gray);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 935px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header avec logo */
+        header {
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 935px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--electric-yellow), var(--electric-orange), var(--electric-red));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--dark);
+        }
+
+        .logo-icon::before {
+            content: 'J';
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--electric-orange), var(--electric-red));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        /* Cards Instagram-style */
+        .card {
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        /* Form inputs Instagram-style */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: none;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--gray);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--electric-blue);
+            background: var(--light);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Logo upload grid */
+        .logo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .logo-upload-box {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo-upload-box:hover {
+            border-color: var(--electric-yellow);
+            background: rgba(255, 235, 59, 0.05);
+        }
+
+        .logo-preview {
+            max-width: 100%;
+            max-height: 80px;
+            margin-top: 8px;
+            border-radius: 4px;
+        }
+
+        /* Photo upload zone */
+        .upload-zone {
+            border: 3px dashed var(--border);
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(255,235,59,0.03), rgba(255,152,0,0.03));
+        }
+
+        .upload-zone:hover {
+            border-color: var(--electric-yellow);
+            background: linear-gradient(135deg, rgba(255,235,59,0.08), rgba(255,152,0,0.08));
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .upload-subtext {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Photo grid with side-by-side layout */
+        .photos-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .photo-item {
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 0;
+        }
+
+        .photo-display {
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .photo-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            max-height: 500px;
+        }
+
+        .rotation-controls {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .rotate-btn {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .rotate-btn:hover {
+            background: rgba(255,152,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .photo-details {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .photo-number {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--electric-red);
+            background: linear-gradient(135deg, rgba(255,235,59,0.15), rgba(255,152,0,0.15));
+            padding: 6px 12px;
+            border-radius: 12px;
+            width: fit-content;
+        }
+
+        .photo-title-input {
+            font-size: 15px !important;
+            font-weight: 500 !important;
+            padding: 10px 12px !important;
+        }
+
+        .photo-comment {
+            flex: 1;
+            font-size: 14px !important;
+            min-height: 120px !important;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--electric-red);
+            border: 1px solid var(--electric-red);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+        }
+
+        .delete-btn:hover {
+            background: var(--electric-red);
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--electric-yellow), var(--electric-orange));
+            color: var(--dark);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Summary section */
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--gray);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .summary-item:hover {
+            background: rgba(255, 235, 59, 0.1);
+        }
+
+        .summary-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .summary-item-number {
+            font-weight: 700;
+            color: var(--electric-red);
+            font-size: 13px;
+        }
+
+        .summary-item-title {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .summary-item-page {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--dark);
+            color: var(--light);
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, var(--electric-yellow), var(--electric-orange));
+            color: var(--dark);
+        }
+
+        .toast.error {
+            background: #ED4956;
+        }
+
+        /* Modal for full image view */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 36px;
+            color: white;
+            cursor: pointer;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--electric-yellow);
+            color: var(--dark);
+            transform: rotate(90deg);
+        }
+
+        /* Responsive - Mobile First */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            header {
+                padding: 12px 0;
+            }
+
+            .header-content {
+                padding: 0 16px;
+            }
+
+            .logo-text {
+                font-size: 22px;
+            }
+
+            .subtitle {
+                font-size: 11px;
+            }
+
+            .card {
+                border-radius: 12px;
+                margin-bottom: 16px;
+            }
+
+            .card-header {
+                padding: 14px;
+            }
+
+            .card-body {
+                padding: 14px;
+            }
+
+            .card-title {
+                font-size: 15px;
+            }
+
+            label {
+                font-size: 12px;
+                margin-bottom: 6px;
+            }
+
+            input[type="text"],
+            input[type="email"],
+            input[type="date"],
+            input[type="file"],
+            textarea {
+                font-size: 16px; /* Évite le zoom automatique sur iOS */
+                padding: 14px 12px;
+                border-radius: 8px;
+            }
+
+            .logo-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .logo-upload-box {
+                padding: 20px 16px;
+            }
+
+            .section-upload-zone {
+                padding: 28px 20px;
+            }
+
+            .photo-item {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .photo-display {
+                min-height: 250px;
+                border-radius: 12px 12px 0 0;
+            }
+
+            .photo-details {
+                padding: 16px;
+            }
+
+            .photo-title-input {
+                font-size: 15px !important;
+                padding: 12px !important;
+            }
+
+            .photo-comment {
+                font-size: 15px !important;
+                min-height: 100px !important;
+            }
+
+            .btn {
+                padding: 14px 20px;
+                font-size: 15px;
+                min-height: 48px; /* Touch target minimum */
+                border-radius: 10px;
+            }
+
+            .section-btn {
+                padding: 8px 14px;
+                font-size: 13px;
+                min-height: 40px;
+            }
+
+            .delete-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                width: 100%;
+                justify-content: center;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .section-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+            }
+
+            .section-btn-add {
+                flex: 1;
+            }
+
+            .rotation-controls {
+                bottom: 8px;
+                right: 8px;
+                gap: 6px;
+            }
+
+            .rotate-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .modal-close {
+                top: 16px;
+                right: 16px;
+                width: 44px;
+                height: 44px;
+                font-size: 32px;
+            }
+
+            .toast {
+                bottom: 16px;
+                right: 16px;
+                left: 16px;
+                max-width: none;
+            }
+
+            .form-group {
+                margin-bottom: 14px;
+            }
+
+            .section-block {
+                padding: 16px;
+            }
+
+            .summary-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .summary-item-page {
+                font-size: 12px;
+            }
+        }
+
+        /* Améliorations tactiles */
+        @media (max-width: 768px) {
+            * {
+                -webkit-tap-highlight-color: rgba(255, 235, 59, 0.2);
+            }
+
+            input, textarea, select, button {
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+            }
+
+            /* Smooth scroll sur mobile */
+            html {
+                scroll-behavior: smooth;
+            }
+
+            /* Prevent zoom on input focus */
+            input:focus,
+            textarea:focus {
+                font-size: 16px;
+            }
+        }
+
+        /* Support PWA standalone mode */
+        @media (display-mode: standalone) {
+            body {
+                padding-top: env(safe-area-inset-top);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            
+            header {
+                position: sticky;
+                top: env(safe-area-inset-top);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        /* Sections styling */
+        .section-block {
+            background: var(--gray);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--electric-orange);
+        }
+
+        .section-title-display {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .section-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+
+        .section-btn-add {
+            background: var(--electric-blue);
+            color: white;
+        }
+
+        .section-btn-add:hover {
+            background: #1976D2;
+        }
+
+        .section-btn-delete {
+            background: var(--electric-red);
+            color: white;
+        }
+
+        .section-btn-delete:hover {
+            background: #D32F2F;
+        }
+
+        .section-photos {
+            display: grid;
+            gap: 16px;
+        }
+
+        .section-upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(255,235,59,0.02), rgba(33,150,243,0.02));
+        }
+
+        .section-upload-zone:hover {
+            border-color: var(--electric-blue);
+            background: rgba(33, 150, 243, 0.08);
+            transform: translateY(-2px);
+        }
+
+        #photoInput,
+        #companyLogo,
+        #clientLogo {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="logo-icon"></div>
+                <div>
+                    <div class="logo-text">JuxT</div>
+                    <div class="subtitle">Rapport de Visite Chantier</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📋 Informations Générales</div>
+            </div>
+            <div class="card-body">
+                <div class="logo-grid">
+                    <div class="logo-upload-box" onclick="document.getElementById('companyLogo').click()">
+                        <div style="font-size: 32px;">🏢</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Logo Entreprise</div>
+                        <input type="file" id="companyLogo" accept="image/*" capture="environment">
+                        <div id="companyLogoPreview"></div>
+                    </div>
+                    <div class="logo-upload-box" onclick="document.getElementById('clientLogo').click()">
+                        <div style="font-size: 32px;">👤</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">Logo Client</div>
+                        <input type="file" id="clientLogo" accept="image/*" capture="environment">
+                        <div id="clientLogoPreview"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Titre du Rapport</label>
+                    <input type="text" id="reportTitle" placeholder="Ex: Inspection Électrique - Janvier 2024">
+                </div>
+
+                <div class="form-group">
+                    <label>Nom du Projet</label>
+                    <input type="text" id="projectName" placeholder="Ex: Installation HTA - Bâtiment A">
+                </div>
+
+                <div class="form-group">
+                    <label>Date de la Visite</label>
+                    <input type="date" id="visitDate">
+                </div>
+
+                <div class="form-group">
+                    <label>Inspecteur</label>
+                    <input type="text" id="inspectorName" placeholder="Votre nom">
+                </div>
+
+                <div class="form-group">
+                    <label>Lieu</label>
+                    <input type="text" id="location" placeholder="Adresse ou localisation">
+                </div>
+
+                <div class="form-group">
+                    <label>Notes Générales</label>
+                    <textarea id="notes" placeholder="Observations, conditions, remarques..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📸 Photos & Documentation</div>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Ajouter un Équipement</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="sectionNameInput" placeholder="Ex: Tableau électrique, Câblage, Transformateur..." style="flex: 1;">
+                        <button class="btn btn-secondary" onclick="addSection()" style="white-space: nowrap;">
+                            ➕ Équipement
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sectionsContainer"></div>
+
+                <div style="margin-top: 16px; padding: 16px; background: var(--gray); border-radius: 8px; border-left: 3px solid var(--electric-blue);">
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                        💡 <strong>Astuce :</strong> Organisez vos photos par équipement ou zone
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        Créez des équipements comme "Armoire électrique", "Système de câblage", "Postes de transformation", etc.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="summarySection" style="display: none;">
+            <div class="card-header">
+                <div class="card-title">📑 Sommaire des Images</div>
+            </div>
+            <div class="card-body">
+                <div id="summaryContainer"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚡ Générer le Rapport</div>
+            </div>
+            <div class="card-body">
+                <div class="actions">
+                    <button class="btn btn-primary" id="generatePdfBtn">
+                        <span>📄</span>
+                        <span>Générer PDF</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="saveReportState()">
+                        <span>💾</span>
+                        <span>Sauvegarder Brouillon</span>
+                    </button>
+                    <button class="btn btn-secondary" id="sendEmailBtn">
+                        <span>✉️</span>
+                        <span>Envoyer par Email</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.reload()">
+                        <span>🔄</span>
+                        <span>Nouveau Rapport</span>
+                    </button>
+                </div>
+                
+                <div style="margin-top: 16px; padding: 12px; background: rgba(33,150,243,0.1); border-radius: 8px; font-size: 13px; color: var(--text-secondary);">
+                    💡 Vos modifications sont sauvegardées automatiquement. Cliquez sur "Sauvegarder Brouillon" pour sauvegarder manuellement.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img id="modalImage" class="modal-content">
+    </div>
+
+    <script>
+        let photos = [];
+        let sections = [];
+        let pdfBlob = null;
+        let companyLogoData = null;
+        let clientLogoData = null;
+        let reportData = null; // Pour sauvegarder l'état du rapport
+
+        document.getElementById('visitDate').valueAsDate = new Date();
+
+        // Fonction pour convertir en chiffres romains
+        function toRoman(num) {
+            const romanNumerals = [
+                { value: 1000, numeral: 'M' },
+                { value: 900, numeral: 'CM' },
+                { value: 500, numeral: 'D' },
+                { value: 400, numeral: 'CD' },
+                { value: 100, numeral: 'C' },
+                { value: 90, numeral: 'XC' },
+                { value: 50, numeral: 'L' },
+                { value: 40, numeral: 'XL' },
+                { value: 10, numeral: 'X' },
+                { value: 9, numeral: 'IX' },
+                { value: 5, numeral: 'V' },
+                { value: 4, numeral: 'IV' },
+                { value: 1, numeral: 'I' }
+            ];
+            
+            let result = '';
+            for (let i = 0; i < romanNumerals.length; i++) {
+                while (num >= romanNumerals[i].value) {
+                    result += romanNumerals[i].numeral;
+                    num -= romanNumerals[i].value;
+                }
+            }
+            return result;
+        }
+
+        // Logo uploads
+        document.getElementById('companyLogo').addEventListener('change', function(e) {
+            handleLogoUpload(e, 'company');
+        });
+
+        document.getElementById('clientLogo').addEventListener('change', function(e) {
+            handleLogoUpload(e, 'client');
+        });
+
+        function handleLogoUpload(e, type) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    if (type === 'company') {
+                        companyLogoData = event.target.result;
+                        document.getElementById('companyLogoPreview').innerHTML = 
+                            `<img src="${companyLogoData}" class="logo-preview" alt="Logo entreprise">`;
+                    } else {
+                        clientLogoData = event.target.result;
+                        document.getElementById('clientLogoPreview').innerHTML = 
+                            `<img src="${clientLogoData}" class="logo-preview" alt="Logo client">`;
+                    }
+                    showToast(`Logo ${type === 'company' ? 'entreprise' : 'client'} ajouté`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addSection() {
+            const sectionName = document.getElementById('sectionNameInput').value.trim();
+            if (!sectionName) {
+                showToast('Entrez un nom d\'équipement', 'error');
+                return;
+            }
+
+            sections.push({
+                id: Date.now(),
+                name: sectionName,
+                photos: []
+            });
+
+            document.getElementById('sectionNameInput').value = '';
+            renderSections();
+            showToast('Équipement ajouté', 'success');
+        }
+
+        function deleteSection(sectionId) {
+            if (confirm('Supprimer cet équipement et toutes ses photos ?')) {
+                sections = sections.filter(s => s.id !== sectionId);
+                renderSections();
+                renderSummary();
+                showToast('Équipement supprimé', 'success');
+            }
+        }
+
+        function addPhotoToSection(sectionId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.multiple = true;
+            input.capture = 'environment';
+            
+            input.onchange = (e) => {
+                const files = Array.from(e.target.files);
+                files.forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            optimizeImageForSection(event.target.result, file.name, sectionId);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            };
+            
+            input.click();
+        }
+
+        function optimizeImageForSection(dataUrl, originalName, sectionId) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                const MAX_WIDTH = 2400;
+                const MAX_HEIGHT = 2400;
+                
+                let width = img.width;
+                let height = img.height;
+                
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width = Math.round((width * MAX_HEIGHT) / height);
+                        height = MAX_HEIGHT;
+                    }
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                
+                const section = sections.find(s => s.id === sectionId);
+                if (section) {
+                    section.photos.push({
+                        data: optimizedDataUrl,
+                        title: `Image ${section.photos.length + 1}`,
+                        comment: '',
+                        originalName: originalName,
+                        width: width,
+                        height: height,
+                        rotation: 0
+                    });
+                    renderSections();
+                    renderSummary();
+                }
+            };
+            img.src = dataUrl;
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sectionsContainer');
+            
+            if (sections.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📁</div>
+                        <div>Aucun équipement créé</div>
+                        <div style="font-size: 13px; margin-top: 8px;">Créez des équipements pour organiser vos photos</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            sections.forEach((section, sectionIndex) => {
+                const sectionBlock = document.createElement('div');
+                sectionBlock.className = 'section-block';
+                const romanNumeral = toRoman(sectionIndex + 1);
+                
+                let photosHTML = '';
+                section.photos.forEach((photo, photoIndex) => {
+                    photosHTML += `
+                        <div class="photo-item" id="section-${section.id}-photo-${photoIndex}">
+                            <div class="photo-display">
+                                <img src="${photo.data}" class="photo-image" style="transform: rotate(${photo.rotation}deg)" onclick="openModal('${photo.data}', ${photo.rotation})">
+                                <div class="rotation-controls">
+                                    <button class="rotate-btn" onclick="rotateSectionPhoto(${section.id}, ${photoIndex}, -90)">↺</button>
+                                    <button class="rotate-btn" onclick="rotateSectionPhoto(${section.id}, ${photoIndex}, 90)">↻</button>
+                                </div>
+                            </div>
+                            <div class="photo-details">
+                                <span class="photo-number">⚡ Image ${photoIndex + 1}</span>
+                                <input 
+                                    type="text" 
+                                    class="photo-title-input"
+                                    placeholder="Titre de l'image"
+                                    value="${photo.title}"
+                                    onchange="updateSectionPhotoTitle(${section.id}, ${photoIndex}, this.value)"
+                                >
+                                <textarea 
+                                    class="photo-comment"
+                                    placeholder="Commentaires et observations..."
+                                    onchange="updateSectionPhotoComment(${section.id}, ${photoIndex}, this.value)"
+                                >${photo.comment}</textarea>
+                                <button class="delete-btn" onclick="deleteSectionPhoto(${section.id}, ${photoIndex})">
+                                    🗑️ Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                if (section.photos.length === 0) {
+                    photosHTML = `
+                        <div class="section-upload-zone" id="section-upload-${section.id}" onclick="addPhotoToSection(${section.id})">
+                            <div style="font-size: 36px; margin-bottom: 8px;">📷</div>
+                            <div style="font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px;">Glissez vos photos ici</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">ou cliquez pour parcourir</div>
+                        </div>
+                    `;
+                }
+                
+                sectionBlock.innerHTML = `
+                    <div class="section-header">
+                        <div class="section-title-display">
+                            <span style="font-weight: 700; color: var(--electric-orange); font-size: 16px;">${romanNumeral}.</span>
+                            <span>${section.name}</span>
+                            <span style="font-size: 12px; color: var(--text-secondary); font-weight: 400;">(${section.photos.length} photo${section.photos.length > 1 ? 's' : ''})</span>
+                        </div>
+                        <div class="section-actions">
+                            <button class="section-btn section-btn-add" onclick="addPhotoToSection(${section.id})">
+                                ➕ Photo
+                            </button>
+                            <button class="section-btn section-btn-delete" onclick="deleteSection(${section.id})">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    <div class="section-photos">
+                        ${photosHTML}
+                    </div>
+                `;
+                
+                container.appendChild(sectionBlock);
+                
+                // Setup drag and drop for this section
+                if (section.photos.length === 0) {
+                    setupDragAndDrop(section.id);
+                }
+            });
+        }
+
+        function rotateSectionPhoto(sectionId, photoIndex, direction) {
+            const section = sections.find(s => s.id === sectionId);
+            if (section && section.photos[photoIndex]) {
+                const photo = section.photos[photoIndex];
+                photo.rotation = (photo.rotation + direction) % 360;
+                if (photo.rotation < 0) photo.rotation += 360;
+                
+                const img = document.querySelector(`#section-${sectionId}-photo-${photoIndex} .photo-image`);
+                if (img) img.style.transform = `rotate(${photo.rotation}deg)`;
+            }
+        }
+
+        function updateSectionPhotoTitle(sectionId, photoIndex, title) {
+            const section = sections.find(s => s.id === sectionId);
+            if (section && section.photos[photoIndex]) {
+                section.photos[photoIndex].title = title || `Image ${photoIndex + 1}`;
+                renderSummary();
+            }
+        }
+
+        function updateSectionPhotoComment(sectionId, photoIndex, comment) {
+            const section = sections.find(s => s.id === sectionId);
+            if (section && section.photos[photoIndex]) {
+                section.photos[photoIndex].comment = comment;
+            }
+        }
+
+        function deleteSectionPhoto(sectionId, photoIndex) {
+            const section = sections.find(s => s.id === sectionId);
+            if (section) {
+                section.photos.splice(photoIndex, 1);
+                // Renumber photos
+                section.photos.forEach((photo, i) => {
+                    if (!photo.title || photo.title.match(/^Image \d+$/)) {
+                        photo.title = `Image ${i + 1}`;
+                    }
+                });
+                renderSections();
+                renderSummary();
+                showToast('Photo supprimée', 'success');
+            }
+        }
+
+        function setupDragAndDrop(sectionId) {
+            const dropZone = document.querySelector(`#section-upload-${sectionId}`);
+            if (!dropZone) return;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.style.borderColor = 'var(--electric-blue)';
+                    dropZone.style.background = 'rgba(33, 150, 243, 0.1)';
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.style.borderColor = 'var(--border)';
+                    dropZone.style.background = '';
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = Array.from(dt.files);
+                files.forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            optimizeImageForSection(event.target.result, file.name, sectionId);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+        }
+
+        function openModal(imageSrc, rotation) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.classList.add('active');
+            modalImg.src = imageSrc;
+            modalImg.style.transform = `rotate(${rotation}deg)`;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+        }
+
+        function renderSummary() {
+            const summarySection = document.getElementById('summarySection');
+            const summaryContainer = document.getElementById('summaryContainer');
+
+            // Count total photos across all sections
+            let totalPhotos = 0;
+            sections.forEach(section => {
+                totalPhotos += section.photos.length;
+            });
+
+            if (totalPhotos === 0) {
+                summarySection.style.display = 'none';
+                return;
+            }
+
+            summarySection.style.display = 'block';
+
+            let summaryHTML = '<div class="summary-list">';
+            let photoCounter = 0;
+            
+            sections.forEach((section, sectionIndex) => {
+                if (section.photos.length > 0) {
+                    const romanNumeral = toRoman(sectionIndex + 1);
+                    // Section header in summary
+                    summaryHTML += `
+                        <div style="margin-top: ${sectionIndex > 0 ? '16px' : '0'}; margin-bottom: 8px; padding: 8px; background: rgba(255,152,0,0.1); border-radius: 6px; font-weight: 600; color: var(--electric-red);">
+                            ${romanNumeral}. ${section.name}
+                        </div>
+                    `;
+                    
+                    section.photos.forEach((photo, photoIndex) => {
+                        photoCounter++;
+                        const pageNum = 3 + Math.floor((photoCounter - 1) / 2);
+                        summaryHTML += `
+                            <div class="summary-item">
+                                <div class="summary-item-left">
+                                    <div class="summary-item-number">Image ${photoCounter}</div>
+                                    <div class="summary-item-title">${photo.title}</div>
+                                </div>
+                                <div class="summary-item-page">Page ${pageNum}</div>
+                            </div>
+                        `;
+                    });
+                }
+            });
+            
+            summaryHTML += '</div>';
+            summaryContainer.innerHTML = summaryHTML;
+        }
+
+        // Save and load report state
+        function saveReportState() {
+            reportData = {
+                reportTitle: document.getElementById('reportTitle').value,
+                projectName: document.getElementById('projectName').value,
+                visitDate: document.getElementById('visitDate').value,
+                inspectorName: document.getElementById('inspectorName').value,
+                location: document.getElementById('location').value,
+                notes: document.getElementById('notes').value,
+                sections: sections,
+                companyLogoData: companyLogoData,
+                clientLogoData: clientLogoData
+            };
+            localStorage.setItem('juxtReportDraft', JSON.stringify(reportData));
+            showToast('Rapport sauvegardé', 'success');
+        }
+
+        function loadReportState() {
+            const saved = localStorage.getItem('juxtReportDraft');
+            if (saved) {
+                try {
+                    reportData = JSON.parse(saved);
+                    document.getElementById('reportTitle').value = reportData.reportTitle || '';
+                    document.getElementById('projectName').value = reportData.projectName || '';
+                    document.getElementById('visitDate').value = reportData.visitDate || '';
+                    document.getElementById('inspectorName').value = reportData.inspectorName || '';
+                    document.getElementById('location').value = reportData.location || '';
+                    document.getElementById('notes').value = reportData.notes || '';
+                    sections = reportData.sections || [];
+                    companyLogoData = reportData.companyLogoData || null;
+                    clientLogoData = reportData.clientLogoData || null;
+                    
+                    if (companyLogoData) {
+                        document.getElementById('companyLogoPreview').innerHTML = 
+                            `<img src="${companyLogoData}" class="logo-preview" alt="Logo entreprise">`;
+                    }
+                    if (clientLogoData) {
+                        document.getElementById('clientLogoPreview').innerHTML = 
+                            `<img src="${clientLogoData}" class="logo-preview" alt="Logo client">`;
+                    }
+                    
+                    renderSections();
+                    renderSummary();
+                    showToast('Brouillon chargé', 'success');
+                } catch (e) {
+                    console.error('Erreur chargement:', e);
+                }
+            }
+        }
+
+        async function generatePDF() {
+            const reportTitle = document.getElementById('reportTitle').value || 'RAPPORT DE VISITE';
+            const projectName = document.getElementById('projectName').value || 'Sans titre';
+            const visitDate = document.getElementById('visitDate').value;
+            const inspectorName = document.getElementById('inspectorName').value;
+            const location = document.getElementById('location').value;
+            const notes = document.getElementById('notes').value;
+
+            const btn = document.getElementById('generatePdfBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>⚡</span><span>Génération en cours...</span>';
+            btn.disabled = true;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageHeight = 297;
+                const pageWidth = 210;
+                let currentPage = 1;
+                
+                // PAGE 1: PAGE DE GARDE
+                let yPos = 30;
+
+                // Logos
+                if (companyLogoData) {
+                    try {
+                        doc.addImage(companyLogoData, 'PNG', 20, 15, 40, 20);
+                    } catch (e) {}
+                }
+
+                if (clientLogoData) {
+                    try {
+                        doc.addImage(clientLogoData, 'PNG', 150, 15, 40, 20);
+                    } catch (e) {}
+                }
+
+                yPos = 60;
+
+                // Titre BLEU MARINE
+                doc.setFontSize(24);
+                doc.setTextColor(0, 32, 96);
+                doc.setFont(undefined, 'bold');
+                const titleLines = doc.splitTextToSize(reportTitle.toUpperCase(), 170);
+                titleLines.forEach(line => {
+                    doc.text(line, pageWidth / 2, yPos, { align: 'center' });
+                    yPos += 12;
+                });
+
+                yPos += 10;
+
+                // Ligne
+                doc.setDrawColor(0, 32, 96);
+                doc.setLineWidth(1);
+                doc.line(30, yPos, 180, yPos);
+                yPos += 20;
+
+                // Infos
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.setFont(undefined, 'normal');
+                
+                if (projectName) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Projet:', 30, yPos);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(projectName, 70, yPos);
+                    yPos += 10;
+                }
+
+                if (visitDate) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Date:', 30, yPos);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(new Date(visitDate).toLocaleDateString('fr-FR'), 70, yPos);
+                    yPos += 10;
+                }
+
+                if (inspectorName) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Inspecteur:', 30, yPos);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(inspectorName, 70, yPos);
+                    yPos += 10;
+                }
+
+                if (location) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Lieu:', 30, yPos);
+                    doc.setFont(undefined, 'normal');
+                    doc.text(location, 70, yPos);
+                    yPos += 10;
+                }
+
+                yPos += 10;
+
+                if (notes) {
+                    doc.setFont(undefined, 'bold');
+                    doc.setFontSize(13);
+                    doc.text('Notes Générales:', 30, yPos);
+                    yPos += 8;
+                    doc.setFont(undefined, 'normal');
+                    doc.setFontSize(11);
+                    const notesLines = doc.splitTextToSize(notes, 150);
+                    doc.text(notesLines, 30, yPos);
+                    yPos += notesLines.length * 6;
+                }
+
+                // PAGE 2: SOMMAIRE
+                // Count total photos
+                let allPhotos = [];
+                sections.forEach(section => {
+                    section.photos.forEach(photo => {
+                        allPhotos.push({ photo, sectionName: section.name });
+                    });
+                });
+
+                if (allPhotos.length > 0) {
+                    doc.addPage();
+                    currentPage++;
+                    yPos = 30;
+
+                    doc.setFont(undefined, 'bold');
+                    doc.setFontSize(18);
+                    doc.setTextColor(0, 32, 96);
+                    doc.text('SOMMAIRE DES IMAGES', pageWidth / 2, yPos, { align: 'center' });
+                    
+                    yPos += 15;
+                    doc.setDrawColor(0, 32, 96);
+                    doc.setLineWidth(0.5);
+                    doc.line(30, yPos, 180, yPos);
+                    yPos += 12;
+
+                    doc.setFontSize(11);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    let photoCounter = 0;
+                    sections.forEach((section, sectionIndex) => {
+                        if (section.photos.length > 0) {
+                            const romanNumeral = toRoman(sectionIndex + 1);
+                            // Section header
+                            if (yPos > 260) {
+                                doc.addPage();
+                                currentPage++;
+                                yPos = 30;
+                            }
+                            
+                            doc.setFont(undefined, 'bold');
+                            doc.setFontSize(12);
+                            doc.setTextColor(255, 152, 0);
+                            doc.text(`${romanNumeral}. ${section.name}`, 30, yPos);
+                            yPos += 8;
+                            
+                            doc.setFontSize(11);
+                            doc.setTextColor(0, 0, 0);
+                            
+                            section.photos.forEach((photo, photoIndex) => {
+                                photoCounter++;
+                                const pageNum = currentPage + 1 + Math.floor((photoCounter - 1) / 2);
+                                
+                                if (yPos > 260) {
+                                    doc.addPage();
+                                    currentPage++;
+                                    yPos = 30;
+                                }
+                                
+                                doc.setFont(undefined, 'bold');
+                                doc.text(`Image ${photoCounter}:`, 35, yPos);
+                                doc.setFont(undefined, 'normal');
+                                
+                                const titleText = photo.title || `Image ${photoCounter}`;
+                                const titleLines = doc.splitTextToSize(titleText, 115);
+                                doc.text(titleLines, 65, yPos);
+                                
+                                doc.setFont(undefined, 'bold');
+                                doc.text(`Page ${pageNum}`, 170, yPos);
+                                
+                                yPos += Math.max(titleLines.length * 6, 8);
+                            });
+                            
+                            yPos += 4;
+                        }
+                    });
+                }
+
+                // PAGES: RAPPORT PHOTO (2 par page, avec sections)
+                if (allPhotos.length > 0) {
+                    let photoCounter = 0;
+                    
+                    sections.forEach((section, sectionIndex) => {
+                        if (section.photos.length > 0) {
+                            const romanNumeral = toRoman(sectionIndex + 1);
+                            for (let i = 0; i < section.photos.length; i += 2) {
+                                doc.addPage();
+                                currentPage++;
+                                yPos = 25;
+
+                                doc.setFontSize(14);
+                                doc.setFont(undefined, 'bold');
+                                doc.setTextColor(0, 32, 96);
+                                doc.text('RAPPORT PHOTO', pageWidth / 2, yPos, { align: 'center' });
+                                yPos += 8;
+                                
+                                // Section name with Roman numeral
+                                doc.setFontSize(11);
+                                doc.setTextColor(255, 152, 0);
+                                doc.text(`${romanNumeral}. ${section.name}`, pageWidth / 2, yPos, { align: 'center' });
+                                yPos += 10;
+
+                                const photo1 = section.photos[i];
+                                photoCounter++;
+                                yPos = addPhotoWithText(doc, photo1, photoCounter, yPos, pageWidth);
+
+                                if (i + 1 < section.photos.length) {
+                                    const photo2 = section.photos[i + 1];
+                                    photoCounter++;
+                                    yPos = addPhotoWithText(doc, photo2, photoCounter, yPos, pageWidth);
+                                }
+                            }
+                        }
+                    });
+                }
+
+                function addPhotoWithText(doc, photo, imageNumber, startY, pageWidth) {
+                    let yPos = startY;
+
+                    // Titre
+                    doc.setFontSize(12);
+                    doc.setFont(undefined, 'bold');
+                    doc.setTextColor(0, 32, 96);
+                    doc.text(`Image ${imageNumber} - ${photo.title}`, 20, yPos);
+                    yPos += 8;
+
+                    // Photo à gauche, texte à droite
+                    try {
+                        const imgCanvas = document.createElement('canvas');
+                        const imgCtx = imgCanvas.getContext('2d');
+                        const img = new Image();
+                        img.src = photo.data;
+                        
+                        const maxWidth = 85;
+                        const maxHeight = 85;
+                        
+                        const imgWidth = photo.width || 1920;
+                        const imgHeight = photo.height || 1080;
+                        const imgRatio = imgWidth / imgHeight;
+                        
+                        let finalWidth, finalHeight;
+                        
+                        if (imgRatio > maxWidth / maxHeight) {
+                            finalWidth = maxWidth;
+                            finalHeight = maxWidth / imgRatio;
+                        } else {
+                            finalHeight = maxHeight;
+                            finalWidth = maxHeight * imgRatio;
+                        }
+                        
+                        // Appliquer la rotation si nécessaire
+                        if (photo.rotation !== 0) {
+                            const rotatedCanvas = document.createElement('canvas');
+                            const rotatedCtx = rotatedCanvas.getContext('2d');
+                            
+                            if (photo.rotation === 90 || photo.rotation === 270) {
+                                rotatedCanvas.width = imgHeight;
+                                rotatedCanvas.height = imgWidth;
+                            } else {
+                                rotatedCanvas.width = imgWidth;
+                                rotatedCanvas.height = imgHeight;
+                            }
+                            
+                            rotatedCtx.translate(rotatedCanvas.width / 2, rotatedCanvas.height / 2);
+                            rotatedCtx.rotate((photo.rotation * Math.PI) / 180);
+                            rotatedCtx.drawImage(img, -imgWidth / 2, -imgHeight / 2);
+                            
+                            doc.addImage(rotatedCanvas.toDataURL('image/jpeg', 0.95), 'JPEG', 20, yPos, finalWidth, finalHeight, undefined, 'SLOW');
+                        } else {
+                            doc.addImage(photo.data, 'JPEG', 20, yPos, finalWidth, finalHeight, undefined, 'SLOW');
+                        }
+                        
+                        // Commentaire à droite
+                        if (photo.comment) {
+                            doc.setFont(undefined, 'normal');
+                            doc.setFontSize(10);
+                            doc.setTextColor(60, 60, 60);
+                            const commentLines = doc.splitTextToSize(photo.comment, 80);
+                            doc.text(commentLines, 110, yPos + 5);
+                        }
+                        
+                        yPos += maxHeight + 10;
+                        
+                    } catch (e) {
+                        console.error('Erreur image:', e);
+                        yPos += 85;
+                    }
+
+                    return yPos;
+                }
+
+                // Footer
+                const totalPages = doc.internal.getNumberOfPages();
+                doc.setFontSize(8);
+                doc.setTextColor(128, 128, 128);
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.text(
+                        `Page ${i} sur ${totalPages} - ${new Date().toLocaleDateString('fr-FR')} - JuxT`,
+                        pageWidth / 2,
+                        pageHeight - 10,
+                        { align: 'center' }
+                    );
+                }
+
+                pdfBlob = doc.output('blob');
+                const filename = `JuxT_${reportTitle.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(filename);
+
+                showToast('PDF généré avec succès ! ⚡', 'success');
+            } catch (error) {
+                console.error('Erreur:', error);
+                showToast('Erreur lors de la génération', 'error');
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+
+        function sendEmail() {
+            const reportTitle = document.getElementById('reportTitle').value || 'Rapport JuxT';
+            const projectName = document.getElementById('projectName').value || 'Rapport';
+            
+            if (!pdfBlob) {
+                showToast('Générez d\'abord le PDF !', 'error');
+                return;
+            }
+
+            const subject = encodeURIComponent(reportTitle);
+            const body = encodeURIComponent(`Bonjour,\n\nVeuillez trouver ci-joint le rapport : ${reportTitle}\n\nProjet : ${projectName}\n\nCordialement`);
+            
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+            showToast('Application email ouverte', 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) existingToast.remove();
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.getElementById('generatePdfBtn').addEventListener('click', generatePDF);
+        document.getElementById('sendEmailBtn').addEventListener('click', sendEmail);
+
+        // Auto-save every 30 seconds
+        setInterval(() => {
+            if (sections.length > 0) {
+                saveReportState();
+            }
+        }, 30000);
+
+        // PWA Installation
+        let deferredPrompt;
+        let installButton;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Afficher le bouton d'installation si pas déjà installé
+            if (!installButton && !window.matchMedia('(display-mode: standalone)').matches) {
+                installButton = document.createElement('button');
+                installButton.className = 'btn btn-primary';
+                installButton.innerHTML = '<span>📲</span><span>Installer JuxT</span>';
+                installButton.style.cssText = 'position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.3);';
+                
+                installButton.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        
+                        if (outcome === 'accepted') {
+                            showToast('JuxT installé avec succès ! 🎉', 'success');
+                        }
+                        
+                        deferredPrompt = null;
+                        installButton.remove();
+                    }
+                });
+                
+                document.body.appendChild(installButton);
+                
+                // Retirer le bouton après 10 secondes
+                setTimeout(() => {
+                    if (installButton && installButton.parentNode) {
+                        installButton.style.opacity = '0';
+                        installButton.style.transition = 'opacity 0.3s ease';
+                        setTimeout(() => installButton.remove(), 300);
+                    }
+                }, 10000);
+            }
+        });
+
+        // Enregistrer le service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('Service Worker enregistré:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Erreur Service Worker:', error);
+                    });
+            });
+        }
+
+        // Vérifier si l'app est installée
+        window.addEventListener('appinstalled', () => {
+            showToast('JuxT est maintenant sur votre écran d\'accueil ! ⚡', 'success');
+            if (installButton && installButton.parentNode) {
+                installButton.remove();
+            }
+        });
+
+        // Gestion du mode standalone
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            console.log('JuxT fonctionne en mode application installée');
+        }
+
+        // Initialize
+        renderSections();
+        renderSummary();
+        loadReportState();
+    </script>
+</body>
+</html>
